@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบเช่ารถจักรยานยนต์</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" type="text/css" href="https://npmcdn.com/flatpickr/dist/themes/dark.css">
+
+    <style>
+        /* 🛠️ ระบบพื้นหลังแบบรูปภาพ + แผ่นกรองมืด (Dark Overlay) */
+        body {
+            background-color: #111119; 
+            background-image: url('https://images.unsplash.com/photo-1558981806-ec527fa84c39?q=80&w=1920&auto=format&fit=crop');
+            background-size: cover;       
+            background-position: center;  
+            background-repeat: no-repeat; 
+            background-attachment: fixed; 
+            position: relative;
+            min-height: 100vh;
+        }
+
+        /* แผ่นกระจกฝ้ามืด เคลือบผิวหน้าจอเพื่อคุมโทนให้ข้อมูลเด่น */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; 
+            background: linear-gradient(180deg, rgba(17, 17, 25, 0.85) 0%, rgba(20, 24, 33, 0.92) 100%);
+            backdrop-filter: blur(3px); 
+        }
+
+        /* แต่งเฉดสี Navbar และให้มีความโปร่งแสงแบบกระจกฝ้า (Glassmorphism) */
+        .custom-navbar {
+            background: linear-gradient(135deg, rgba(30, 30, 47, 0.8) 0%, rgba(17, 17, 25, 0.9) 100%);
+            backdrop-filter: blur(15px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .navbar-brand {
+            font-weight: 700;
+            letter-spacing: 1px;
+            transition: all 0.3s ease;
+        }
+        .navbar-brand:hover {
+            color: #0d6efd !important;
+            transform: scale(1.05);
+        }
+
+        .btn-login-custom {
+            border-radius: 20px;
+            padding: 8px 20px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: 2px solid #ffffff;
+            color: #ffffff;
+            text-decoration: none;
+        }
+        .btn-login-custom:hover {
+            background-color: #ffffff;
+            color: #111119;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(255, 255, 255, 0.3);
+        }
+
+        .filter-card {
+            background: rgba(255, 255, 255, 0.95) !important;
+            border-radius: 16px;
+            border: none;
+        }
+
+        .bike-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: none;
+            border-radius: 16px;
+            overflow: hidden; 
+            background: #ffffff;
+            height: 100%;
+        }
+        .bike-card:hover {
+            transform: translateY(-10px); 
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3) !important; 
+        }
+        
+        .section-title {
+            color: #ffffff;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+            font-weight: 600;
+        }
+
+        .bike-img {
+            height: 200px;
+            object-fit: cover;
+            width: 100%;
+        }
+
+        /* กล่องสไตล์กระจกฝ้าโปร่งแสงสำหรับข้อมูลทั่วไป */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.06) !important;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            border-radius: 16px;
+        }
+        
+        /* ปรับแต่งหน้าตาภายใน Pop-up จองรถ */
+        .modal-glass {
+            background: rgba(20, 24, 33, 0.85) !important;
+            backdrop-filter: blur(25px);
+            border: 1px solid rgba(255, 255, 255, 0.15) !important;
+            border-radius: 20px;
+        }
+
+        /* ตกแต่งวิธีกดวิทยุเลือกเช่า รายวัน/รายเดือน */
+        .rental-toggle-box {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 6px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        .flatpickr-calendar {
+            background: #191926 !important;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-dark custom-navbar sticky-top animate__animated animate__fadeInDown">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="index.html">
+                <i class="fa-solid fa-motorcycle me-2 fs-3 text-primary animate__animated animate__pulse animate__infinite"></i> 
+                <span>BIKE<span class="text-primary">RENTAL</span> RMUT</span>
+            </a>
+            
+            <div id="authContainer">
+                <a href="login.html" class="btn btn-login-custom d-flex align-items-center">
+                    <i class="fa-solid fa-user-circle me-2 fs-5"></i> เข้าสู่ระบบ / สมัครสมาชิก
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-5">
+        
+        <div class="card p-4 shadow mb-5 animate__animated animate__fadeInUp filter-card">
+            <h4 class="mb-3 text-primary fw-bold">🔍 ค้นหารถจักรยานยนต์</h4>
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">ประเภทรถ</label>
+                    <select class="form-select" id="searchType" onchange="filterBikes()">
+                        <option value="">ทั้งหมด</option>
+                        <option value="get">รถเกียร์อัตโนมัติ (Scooter)</option>
+                        <option value="ธรรมดา">รถเกียร์ธรรมดา</option>
+                        <option value="บิ๊กไบค์">บิ๊กไบค์ (Bigbike)</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">ยี่ห้อ</label>
+                    <select class="form-select" id="searchBrand" onchange="filterBikes()">
+                        <option value="">ทั้งหมด</option>
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">ค้นหาชื่อรุ่น</label>
+                    <input type="text" class="form-control" id="searchName" placeholder="พิมพ์ชื่อรุ่นที่ต้องการ เช่น PCX..." oninput="filterBikes()">
+                </div>
+            </div>
+        </div>
+
+        <div class="row text-center text-white mb-5 animate__animated animate__fadeIn">
+            <h3 class="mb-4 fw-bold section-title"><i class="fa-solid fa-route text-primary me-2"></i>3 ขั้นตอนการเช่าง่ายๆ</h3>
+            <div class="col-md-4 mb-3">
+                <div class="p-4 glass-panel h-100">
+                    <i class="fa-solid fa-magnifying-glass text-primary fs-1 mb-3"></i>
+                    <h5 class="fw-bold">1. ค้นหารถ</h5>
+                    <p class="text-white-50 small mb-0">เลือกรถเกียร์ออโต้ ธรรมดา หรือบิ๊กไบค์ที่ถูกใจในระบบ</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="p-4 glass-panel h-100">
+                    <i class="fa-solid fa-calendar-check text-success fs-1 mb-3"></i>
+                    <h5 class="fw-bold">2. ระบุวันเช่า</h5>
+                    <p class="text-white-50 small mb-0">คลิกจองรถ เลือกวันที่ต้องการใช้งาน และเช็กราคาสรุป</p>
+                </div>
+            </div>
+            <div class="col-md-4 mb-3">
+                <div class="p-4 glass-panel h-100">
+                    <i class="fa-solid fa-key text-warning fs-1 mb-3"></i>
+                    <h5 class="fw-bold">3. รับรถและขับขี่</h5>
+                    <p class="text-white-50 small mb-0">ยืนยันการจอง แล้วมารับรถพร้อมหมวกกันน็อกที่หน้าร้านได้เลย</p>
+                </div>
+            </div>
+        </div>
+
+        <h3 class="mb-4 section-title">🏍️ รถที่พร้อมให้เช่า</h3>
+        <div class="row row-cols-1 row-cols-md-3 g-4 mb-5" id="bikeContainer">
+            <div class="col-12 text-center py-5 text-white">
+                <div class="spinner-border text-primary mb-2" role="status"></div>
+                <p>กำลังดึงข้อมูลรถจักรยานยนต์จากระบบ...</p>
+            </div>
+        </div>
+
+        <div class="animate__animated animate__fadeIn text-white mb-5">
+            <div class="p-4 glass-panel">
+                <div class="row align-items-center">
+                    <div class="col-md-6 mb-4 mb-md-0">
+                        <h4 class="text-primary fw-bold mb-3"><i class="fa-solid fa-map-location-dot me-2"></i>ติดต่อ BikeRental RMUT</h4>
+                        <p class="mb-2"><i class="fa-solid fa-phone text-warning me-2"></i> <b>เบอร์โทร:</b> 081-234-5678</p>
+                        <p class="mb-2"><i class="fa-brands fa-line text-success me-2"></i> <b>Line ID:</b> @bikerental_rmut</p>
+                        <p class="mb-2"><i class="fa-solid fa-clock text-info me-2"></i> <b>เวลาทำการ:</b> เปิดบริการทุกวัน 08:00 - 19:00 น.</p>
+                        <p class="text-white-50 small mb-0 mt-3">*หมายเหตุ: ผู้เช่าต้องมีอายุ 18 ปีขึ้นไป และโปรดเตรียมสำเนาบัตรประชาชนพร้อมใบขับขี่มาในวันรับรถด้วยครับ</p>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="rounded-3 overflow-hidden bg-white bg-opacity-10 text-center p-4 py-5" style="border: 1px dashed rgba(255,255,255,0.2)">
+                            <i class="fa-solid fa-location-dot text-danger fs-1 mb-2 animate__animated animate__bounce animate__infinite"></i>
+                            <h5 class="fw-bold text-white">📍 พิกัดหน้าร้านข้างมหาวิทยาลัย RMUT</h5>
+                            <small class="text-white-50 d-block">ตึกแถวตรงข้ามประตูทางเข้าหลัก ฝั่งทิศตะวันตก</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="modal fade" id="bookingModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content modal-glass text-white border-0 shadow-lg animate__animated animate__zoomIn animate__faster">
+                <div class="modal-header border-bottom border-secondary border-opacity-50">
+                    <h5 class="modal-title fw-bold text-primary"><i class="fa-solid fa-calendar-plus me-2"></i>ระบุวันเช่า: <span id="modalBikeName" class="text-white"></span></h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="text-center mb-4">
+                        <img id="modalBikeImg" src="" class="rounded-3 shadow mb-3 border border-secondary border-opacity-20" style="width: 100%; height: 180px; object-fit: cover;">
+                        
+                        <div class="d-flex justify-content-center gap-2 mb-3">
+                            <span class="badge bg-primary px-3 py-2">รายวัน: <span id="modalPriceDay"></span> บาท</span>
+                            <span class="badge bg-secondary px-3 py-2">รายเดือน: <span id="modalPriceMonth"></span> บาท</span>
+                        </div>
+
+                        <div class="rental-toggle-box d-flex gap-2">
+                            <input type="radio" class="btn-check" name="rentalType" id="rentDay" value="day" checked onchange="handleRentalTypeChange()">
+                            <label class="btn btn-outline-primary w-50 fw-bold rounded-2" for="rentDay">
+                                <i class="fa-solid fa-sun me-1"></i> เช่ารายวัน
+                            </label>
+
+                            <input type="radio" class="btn-check" name="rentalType" id="rentMonth" value="month" onchange="handleRentalTypeChange()">
+                            <label class="btn btn-outline-info w-50 fw-bold rounded-2" for="rentMonth">
+                                <i class="fa-solid fa-moon me-1"></i> เช่ารายเดือน
+                            </label>
+                        </div>
+                    </div>
+
+                    <form id="confirmBookingForm">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold text-white-50">📅 วันที่เริ่มเช่า</label>
+                                <input type="text" class="form-control bg-dark bg-opacity-50 text-white border-secondary text-center text-info fw-bold" id="startDate" placeholder="วว/ดด/ปปปป" readonly required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-semibold text-white-50">📅 วันที่คืนรถ</label>
+                                <input type="text" class="form-control bg-dark bg-opacity-50 text-white border-secondary text-center text-info fw-bold" id="endDate" placeholder="วว/ดด/ปปปป" readonly required>
+                            </div>
+                        </div>
+
+                        <div class="mt-4 p-3 rounded-3 bg-white bg-opacity-10 text-center border border-secondary border-opacity-20">
+                            <p class="mb-1 small text-white-50">ประมาณการยอดรวมทั้งสิ้น</p>
+                            <h3 class="fw-bold text-warning mb-1"><span id="totalDisplay">0</span> บาท</h3>
+                            <small class="text-info" id="durationText">กรุณาระบุวันเช่ารถ</small>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 fw-bold mt-4 py-2 rounded-pill shadow">
+                            <i class="fa-solid fa-circle-check me-2"></i> ยืนยันข้อมูลการจองรถ
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/th.js"></script>
+
+    <script>
+        const API_URL = 'http://127.0.0.1:5000/api/bikes';
+        let allBikes = []; 
+        let selectedBike = null; 
+        let startPicker = null, endPicker = null; 
+
+        // 1. ตรวจสอบสถานะล็อกอินบน Navbar + เพิ่มลิงก์ดูประวัติให้ User
+        function checkLogin() {
+            const user = localStorage.getItem('user');
+            const container = document.getElementById('authContainer');
+
+            if (user) {
+                const userData = JSON.parse(user);
+                let adminButton = '';
+                
+                if (userData.role === 'admin') {
+                    adminButton = `<a href="admin.html" class="btn btn-danger btn-sm me-2 fw-semibold rounded-pill px-3"><i class="fa-solid fa-user-shield"></i> หลังบ้านแอดมิน</a>`;
+                }
+
+                container.innerHTML = `
+                    <div class="d-flex align-items-center text-white">
+                        <span class="me-3 small">สวัสดี, <b class="text-primary">${userData.fullname}</b></span>
+                        <a href="history.html" class="btn btn-outline-primary btn-sm me-2 fw-semibold rounded-pill px-3"><i class="fa-solid fa-history"></i> ประวัติการจอง</a>
+                        ${adminButton}
+                        <button onclick="handleLogout()" class="btn btn-outline-light btn-sm rounded-pill px-3">ออกจากระบบ</button>
+                    </div>
+                `;
+            }
+        }
+
+        // 2. ดึงข้อมูลรถจากเซิร์ฟเวอร์หลังบ้าน
+        async function fetchBikes() {
+            try {
+                const response = await fetch(API_URL);
+                if (!response.ok) throw new Error('เกิดข้อผิดพลาดในการติดต่อ API');
+                allBikes = await response.json();
+                setupBrandDropdown(allBikes);
+                renderBikesCard(allBikes); 
+            } catch (error) {
+                console.error("กำลังเปิดระบบ Mockup สำรองเพื่อแสดงหน้าบ้านชั่วคราวเนื่องจากยังไม่พบ API เซิร์ฟเวอร์:", error);
+                allBikes = [
+                    { id: 1, name: "Honda PCX 160", brand: "Honda", type: "get", price_per_day: 500, price_per_month: 4500, status: "available", image_url: "https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?q=80&w=500" },
+                    { id: 2, name: "Yamaha NMAX 155", brand: "Yamaha", type: "get", price_per_day: 450, price_per_month: 4200, status: "available", image_url: "https://images.unsplash.com/photo-1622185135505-2d795003994a?q=80&w=500" },
+                    { id: 3, name: "Kawasaki Ninja 400", brand: "Kawasaki", type: "บิ๊กไบค์", price_per_day: 1200, price_per_month: 12000, status: "rented", image_url: "https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?q=80&w=500" }
+                ];
+                setupBrandDropdown(allBikes);
+                renderBikesCard(allBikes);
+            }
+        }
+
+        // 3. เซ็ตอัปรายการยี่ห้อในดร็อปดาวน์
+        function setupBrandDropdown(bikes) {
+            const brandSelect = document.getElementById('searchBrand');
+            const rawBrands = bikes.map(bike => bike.brand ? bike.brand.trim() : '');
+            const uniqueBrands = [...new Set(rawBrands)].filter(Boolean);
+            
+            brandSelect.innerHTML = '<option value="">ทั้งหมด</option>';
+            uniqueBrands.forEach(brand => {
+                brandSelect.innerHTML += `<option value="${brand}">${brand}</option>`;
+            });
+        }
+
+        // 4. วาดการ์ดแสดงรายการรถบนหน้าเว็บ
+        function renderBikesCard(bikesList) {
+            const container = document.getElementById('bikeContainer');
+            container.innerHTML = '';
+
+            if (bikesList.length === 0) {
+                container.innerHTML = `<div class="col-12 text-center text-white-50 py-5"><h5>ไม่พบข้อมูลรถจักรยานยนต์ที่คุณกำลังค้นหา</h5></div>`;
+                return;
+            }
+
+            bikesList.forEach((bike, index) => {
+                let typeText = bike.type;
+                if (bike.type === 'get') typeText = 'เกียร์อัตโนมัติ';
+                else if (bike.type === 'ธรรมดา') typeText = 'เกียร์ธรรมดา';
+                else if (bike.type === 'บิ๊กไบค์') typeText = 'บิ๊กไบค์';
+
+                const isAvailable = bike.status !== 'rented';
+                const statusBadge = isAvailable 
+                    ? `<span class="badge bg-success float-end"><i class="fa-solid fa-circle-check"></i> ว่าง</span>`
+                    : `<span class="badge bg-warning text-dark float-end"><i class="fa-solid fa-clock"></i> ถูกเช่า</span>`;
+                
+                const btnState = isAvailable ? '' : 'disabled';
+                const btnClass = isAvailable ? 'btn-primary' : 'btn-secondary';
+                const btnText = isAvailable ? 'จองรถคันนี้' : 'ไม่ว่างพร้อมใช้';
+
+                const animEffect = index % 2 === 0 ? 'animate__fadeInLeft' : 'animate__fadeInRight';
+
+                const cardHtml = `
+                    <div class="col animate__animated ${animEffect}">
+                        <div class="card h-100 shadow bike-card">
+                            <img src="${bike.image_url || 'https://via.placeholder.com/300x200'}" class="card-img-top bike-img" alt="${bike.name}">
+                            <div class="card-body">
+                                ${statusBadge}
+                                <small class="text-primary fw-bold d-block mb-1">${bike.brand || 'ยี่ห้อ'}</small>
+                                <h5 class="card-title fw-bold text-dark">${bike.name}</h5>
+                                <p class="card-text text-muted mb-2">ประเภท: ${typeText}</p>
+                                <hr>
+                                <h5 class="text-danger fw-bold mb-1">${parseInt(bike.price_per_day).toLocaleString()} บาท / วัน</h5>
+                                <p class="text-secondary small mb-0">รายเดือน: ${parseInt(bike.price_per_month).toLocaleString()} บาท / เดือน</p>
+                            </div>
+                            <div class="card-footer bg-white border-top-0 pb-3">
+                                <button class="btn ${btnClass} w-100 fw-semibold" ${btnState} onclick="handleBookingClick(${bike.id})">
+                                    ${btnText}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                container.innerHTML += cardHtml;
+            });
+        }
+
+        // 5. ค้นหาและกรองข้อมูลรถแบบ Realtime
+        function filterBikes() {
+            const selectedType = document.getElementById('searchType').value;
+            const selectedBrand = document.getElementById('searchBrand').value.toLowerCase();
+            const typedName = document.getElementById('searchName').value.trim().toLowerCase();
+
+            const filtered = allBikes.filter(bike => {
+                const matchType = !selectedType || bike.type === selectedType;
+                const bikeBrand = bike.brand ? bike.brand.toLowerCase() : '';
+                const matchBrand = !selectedBrand || bikeBrand === selectedBrand;
+                const matchName = !typedName || bike.name.toLowerCase().includes(typedName);
+                return matchType && matchBrand && matchName;
+            });
+
+            renderBikesCard(filtered);
+        }
+
+        // 🛠️ 6. ฟังก์ชันเมื่อเลือกจองรถ และล้างอินสแตนซ์ปฏิทินแบบไดนามิก 🛠️
+        function handleBookingClick(id) {
+            const user = localStorage.getItem('user');
+            if (!user) {
+                alert('🔒 กรุณาลงชื่อเข้าสู่ระบบก่อนเลือกจองรถจักรยานยนต์คันนี้ครับ');
+                window.location.href = 'login.html';
+                return;
+            }
+
+            selectedBike = allBikes.find(bike => bike.id === id);
+            if (!selectedBike) return;
+
+            document.getElementById('modalBikeName').innerText = selectedBike.name;
+            document.getElementById('modalBikeImg').src = selectedBike.image_url || 'https://via.placeholder.com/300x200';
+            document.getElementById('modalPriceDay').innerText = parseInt(selectedBike.price_per_day).toLocaleString();
+            document.getElementById('modalPriceMonth').innerText = parseInt(selectedBike.price_per_month).toLocaleString();
+            
+            // รีเซ็ตค่าเริ่มต้นฟอร์ม
+            document.getElementById('rentDay').checked = true;
+            document.getElementById('startDate').value = '';
+            document.getElementById('endDate').value = '';
+            document.getElementById('totalDisplay').innerText = '0';
+            document.getElementById('durationText').innerText = 'กรุณาระบุวันเช่ารถ';
+            document.getElementById('durationText').className = 'text-info';
+            
+            // เรียกเซ็ตอัปปฏิทินใหม่ในโหมดเริ่มต้น (รายวัน)
+            setupCalendars('day');
+
+            const bookingModal = new bootstrap.Modal(document.getElementById('bookingModal'));
+            bookingModal.show();
+        }
+
+        // 🛠️ ฟังก์ชันแยกคอนฟิกและจัดการ Flatpickr ตามสัญญาเช่า 🛠️
+        function setupCalendars(type) {
+            // เคลียร์ปฏิทินเก่าทิ้งก่อนเสมอเพื่อป้องกันตรรกะชนกัน
+            if (startPicker) startPicker.destroy();
+            if (endPicker) endPicker.destroy();
+
+            document.getElementById('startDate').value = '';
+            document.getElementById('endDate').value = '';
+
+            if (type === 'day') {
+                // 🔹 โหมดเช่ารายวัน: เปิดให้เลือกได้อิสระตามปกติ
+                document.getElementById('endDate').removeAttribute('disabled');
+                
+                startPicker = flatpickr("#startDate", {
+                    locale: "th", dateFormat: "d/m/Y", minDate: "today",
+                    onChange: function(selectedDates) {
+                        if (selectedDates[0]) {
+                            // ให้วันคืนรถขั้นต่ำเป็นวันถัดไปจากวันเริ่มเช่า
+                            const nextDay = new Date(selectedDates[0]);
+                            nextDay.setDate(nextDay.getDate() + 1);
+                            endPicker.set("minDate", nextDay);
+                        }
+                        calculateTotalPrice();
+                    }
+                });
+
+                endPicker = flatpickr("#endDate", {
+                    locale: "th", dateFormat: "d/m/Y", minDate: "today",
+                    onChange: function() {
+                        calculateTotalPrice();
+                    }
+                });
+            } else {
+                // 🔸 โหมดเช่ารายเดือน: บังคับเลือกวันเริ่ม และระบบจะล็อกคืนรถให้อัตโนมัติ (ครบเดือนพอดี)
+                document.getElementById('endDate').setAttribute('disabled', 'true');
+                
+                startPicker = flatpickr("#startDate", {
+                    locale: "th", dateFormat: "d/m/Y", minDate: "today",
+                    onChange: function(selectedDates) {
+                        if (selectedDates[0]) {
+                            const startDate = selectedDates[0];
+                            
+                            // ตรรกะคำนวณบวกไป 1 เดือนพอดี
+                            const targetEndDate = new Date(startDate);
+                            targetEndDate.setMonth(targetEndDate.getMonth() + 1);
+                            
+                            endPicker.setDate(targetEndDate);
+                            calculateTotalPrice();
+                        }
+                    }
+                });
+
+                // สร้างอินสแตนซ์เปล่าสำหรับรองรับการระบุค่าจากระบบหลังบ้านอัตโนมัติ
+                endPicker = flatpickr("#endDate", {
+                    locale: "th", dateFormat: "d/m/Y"
+                });
+            }
+        }
+
+        // เหตุการณ์เมื่อคลิกสลับแท็บ รายวัน / รายเดือน
+        function handleRentalTypeChange() {
+            const rentalType = document.querySelector('input[name="rentalType"]:checked').value;
+            setupCalendars(rentalType);
+            document.getElementById('totalDisplay').innerText = '0';
+            document.getElementById('durationText').innerText = 'กรุณาระบุวันเช่ารถ';
+            document.getElementById('durationText').className = 'text-info';
+        }
+
+        // 🛠️ 7. ฟังก์ชันคำนวณราคาสรุปแบบเรียลไทม์ (แก้ไขตรรกะรายเดือนใหม่) 🛠️
+        function calculateTotalPrice() {
+            const startVal = document.getElementById('startDate').value;
+            const endVal = document.getElementById('endDate').value;
+            const totalDisplay = document.getElementById('totalDisplay');
+            const durationText = document.getElementById('durationText');
+            const rentalType = document.querySelector('input[name="rentalType"]:checked').value;
+
+            if (!startVal || !endVal) return;
+
+            const dateStart = startPicker.selectedDates[0];
+            const dateEnd = endPicker.selectedDates[0];
+
+            if (!dateStart || !dateEnd) return;
+
+            const diffTime = dateEnd.getTime() - dateStart.getTime();
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+            if (diffDays <= 0) {
+                totalDisplay.innerText = '0';
+                durationText.innerText = '❌ วันที่คืนรถต้องอยู่หลังจากวันที่เริ่มเช่าอย่างน้อย 1 วัน';
+                durationText.className = 'text-danger fw-bold';
+                return;
+            }
+
+            let finalPrice = 0;
+
+            if (rentalType === 'day') {
+                // คำนวณแบบรายวันปกติ
+                finalPrice = diffDays * selectedBike.price_per_day;
+                durationText.innerText = `⏳ สัญญาเช่ารายวัน ยอดรวมระยะเวลา: ${diffDays} วัน`;
+            } else {
+                // 🌟 บังคับคิดราคารายเดือนเหมาจ่ายเต็มจำนวนทันที 🌟
+                finalPrice = selectedBike.price_per_month;
+                durationText.innerText = `⏳ สัญญาเช่ารายเดือน ครบกำหนดรอบบังคับขั้นต่ำ: 1 เดือนพอดี (${diffDays} วัน)`;
+            }
+
+            totalDisplay.innerText = parseInt(finalPrice).toLocaleString();
+            durationText.className = 'text-success fw-bold';
+        }
+
+        // 🛠️ 8. แก้ไขตรรกะเหตุการณ์เมื่อกดส่งฟอร์มจองรถ (ให้เด้งไปหน้า contract.html แล้ว) 🛠️
+        document.getElementById('confirmBookingForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const startVal = document.getElementById('startDate').value;
+            const endVal = document.getElementById('endDate').value;
+            const totalDisplay = document.getElementById('totalDisplay').innerText;
+            const rentalType = document.querySelector('input[name="rentalType"]:checked').value === 'day' ? 'รายวัน' : 'รายเดือน';
+
+            if (startPicker.selectedDates[0] >= endPicker.selectedDates[0]) {
+                alert('โปรดระบุวันที่คืนรถให้ถูกต้องด้วยครับ');
+                return;
+            }
+
+            // 1. แจ้งเตือนสรุปข้อมูลเบื้องต้น
+            alert(`🎉 รับข้อมูลการระบุวันเช่าเรียบร้อยแล้วครับ!\n\nรุ่นรถ: ${selectedBike.name}\nประเภทเช่า: ${rentalType}\nวันที่ใช้งาน: ${startVal} ถึง ${endVal}\nยอดรวมค่าบริการ: ${totalDisplay} บาท\n\nระบบกำลังพาคุณไปหน้ากรอกสัญญาเช่าอิเล็กทรอนิกส์และตรวจสอบ OTP ต่อไป...`);
+            
+            // 2. ปิด Pop-up Modal บล็อกเดิมออก
+            bootstrap.Modal.getInstance(document.getElementById('bookingModal')).hide();
+
+            // 3. 🚀 สั่งเปลี่ยนหน้าเว็บไปยังหน้าทำสัญญาทันที!
+            window.location.href = 'contract.html';
+        });
+
+        // 9. ล้างข้อมูลออกจากระบบเมื่อ Log out
+        function handleLogout() {
+            localStorage.removeItem('user');
+            localStorage.removeItem('token');
+            window.location.reload();
+        }
+
+        window.onload = function() {
+            checkLogin();
+            fetchBikes();
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สมัครสมาชิก - Bike Rental</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body { 
+            background-color: #111119; 
+            background-image: url('https://images.unsplash.com/photo-1558981806-ec527fa84c39?q=80&w=1920&auto=format&fit=crop');
+            background-size: cover;       
+            background-position: center;  
+            background-repeat: no-repeat; 
+            background-attachment: fixed;
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            min-height: 100vh; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            margin: 0;
+            padding: 40px 0;
+        }
+        /* แผ่นกระจกฝ้าเคลือบผิวหน้าจอ */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; 
+            background: linear-gradient(180deg, rgba(17, 17, 25, 0.8) 0%, rgba(20, 24, 33, 0.85) 100%);
+            backdrop-filter: blur(4px); 
+        }
+        /* การ์ดสไตล์กระจกฝ้าคุมโทนระบบ */
+        .register-card { 
+            width: 100%; 
+            max-width: 450px; 
+            padding: 35px 30px; 
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+            border-radius: 20px; 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.4); 
+            background: rgba(255, 255, 255, 0.08); 
+            backdrop-filter: blur(15px);
+        }
+        .logo-title {
+            font-size: 26px;
+            font-weight: bold;
+            color: #ffffff;
+            letter-spacing: 1px;
+        }
+        .form-control {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #fff;
+            border-radius: 10px;
+        }
+        .form-control:focus {
+            background: rgba(0, 0, 0, 0.5);
+            border-color: #0d6efd;
+            color: #fff;
+            box-shadow: none;
+        }
+        .form-control::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="register-card text-center text-white animate__animated animate__fadeIn">
+        <div class="mb-2">
+            <span class="logo-title"><i class="fa-solid fa-user-plus text-primary me-2"></i>สมัครสมาชิก</span>
+        </div>
+        <p class="text-white-50 small mb-4">สร้างบัญชีใหม่เพื่อเริ่มจองรถจักรยานยนต์</p>
+
+        <form id="registerForm" class="text-start">
+            <div class="mb-3">
+                <label class="form-label fw-semibold text-white-50 small"><i class="fa-solid fa-user me-1"></i> ชื่อผู้ใช้งาน (Username)</label>
+                <input type="text" class="form-control" id="username" placeholder="ภาษาอังกฤษหรือตัวเลข เช่น somchai99" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold text-white-50 small"><i class="fa-solid fa-id-card me-1"></i> ชื่อ - นามสกุลจริง</label>
+                <input type="text" class="form-control" id="fullname" placeholder="เช่น นายสมชาย ใจดี" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold text-white-50 small"><i class="fa-solid fa-envelope me-1"></i> อีเมล (Email)</label>
+                <input type="email" class="form-control" id="email" placeholder="เช่น somchai@mail.com" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold text-white-50 small"><i class="fa-solid fa-phone me-1"></i> เบอร์โทรศัพท์</label>
+                <input type="tel" class="form-control" id="phone" placeholder="เช่น 0812345678" pattern="[0-9]{9,10}" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-semibold text-white-50 small"><i class="fa-solid fa-lock me-1"></i> รหัสผ่าน</label>
+                <input type="password" class="form-control" id="password" placeholder="ตั้งรหัสผ่านอย่างน้อย 6 ตัวขึ้นไป" minlength="6" required>
+            </div>
+
+            <div class="mb-4">
+                <label class="form-label fw-semibold text-white-50 small"><i class="fa-solid fa-shield-halved me-1"></i> ยืนยันรหัสผ่าน</label>
+                <input type="password" class="form-control" id="confirmPassword" placeholder="กรอกรหัสผ่านอีกครั้งให้ตรงกัน" minlength="6" required>
+            </div>
+            
+            <button type="submit" class="btn btn-primary w-100 fw-bold py-2 mb-3 rounded-pill shadow">
+                <i class="fa-solid fa-check me-1"></i> ลงทะเบียนสมาชิก
+            </button>
+        </form>
+
+        <div class="text-center small border-top border-secondary border-opacity-50 pt-3">
+            <span class="text-white-50">มีบัญชีผู้ใช้งานอยู่แล้ว?</span> 
+            <a href="login.html" class="text-decoration-none text-primary fw-bold ms-1">เข้าสู่ระบบที่นี่</a>
+        </div>
+    </div>
+
+    <script>
+        // ชี้เป้าไปที่ API สมัครสมาชิกของฝั่งหลังบ้าน พอร์ต 5000
+        const API_URL = 'http://127.0.0.1:5000/api/register';
+
+        document.getElementById('registerForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const username = document.getElementById('username').value.trim();
+            const fullname = document.getElementById('fullname').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            // 🛠️ ระบบตรวจสอบความถูกต้องก่อนส่ง (Validation)
+            if (password !== confirmPassword) {
+                alert('❌ รหัสผ่านทั้งสองช่องไม่ตรงกัน กรุณาตรวจสอบอีกครั้งครับ');
+                return;
+            }
+
+            const payload = {
+                username,
+                fullname,
+                email,
+                phone,
+                password,
+                role: 'user' // บังคับให้ทุกคนที่สมัครผ่านหน้านี้มีสถานะเป็นลูกค้ารายทั่วไป
+            };
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    alert('🎉 สมัครสมาชิกเสร็จเรียบร้อยแล้วครับ! ยินดีต้อนรับสู่ระบบ');
+                    // เมื่อสมัครเสร็จแล้ว ให้เด้งส่งผู้ใช้ไปที่หน้าล็อกอินโดยอัตโนมัติเพื่อเข้าสู่ระบบ
+                    window.location.href = 'login.html'; 
+                } else {
+                    alert('❌ ' + (data.error || 'เกิดข้อผิดพลาดในการสมัครสมาชิก'));
+                }
+            } catch (error) {
+                console.error('Register Error:', error);
+                alert('❌ ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ระบบได้ (โปรดตรวจสอบว่าเปิดใช้งาน Server หลังบ้านหรือยัง)');
+            }
+        });
+    </script>
+</body>
+</html>

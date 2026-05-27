@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ประวัติการจองของฉัน - Bike Rental</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        body {
+            background-color: #111119; 
+            background-image: url('https://images.unsplash.com/photo-1558981806-ec527fa84c39?q=80&w=1920&auto=format&fit=crop');
+            background-size: cover;       
+            background-position: center;  
+            background-repeat: no-repeat; 
+            background-attachment: fixed; 
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; 
+            background: linear-gradient(180deg, rgba(17, 17, 25, 0.85) 0%, rgba(20, 24, 33, 0.92) 100%);
+            backdrop-filter: blur(3px); 
+        }
+
+        .custom-navbar {
+            background: linear-gradient(135deg, rgba(30, 30, 47, 0.8) 0%, rgba(17, 17, 25, 0.9) 100%);
+            backdrop-filter: blur(15px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.06) !important;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            border-radius: 16px;
+        }
+
+        .table-custom th {
+            background-color: rgba(255, 255, 255, 0.1) !important;
+            color: #0d6efd !important;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .table-custom td {
+            color: white !important;
+            vertical-align: middle;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .bike-thumbnail {
+            width: 80px;
+            height: 50px;
+            object-fit: cover;
+            border-radius: 6px;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-dark custom-navbar sticky-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="index.html">
+                <i class="fa-solid fa-motorcycle me-2 fs-3 text-primary"></i> 
+                <span>BIKE<span class="text-primary">RENTAL</span> RMUT</span>
+            </a>
+            
+            <div class="d-flex align-items-center text-white">
+                <span class="me-3 small">ผู้ใช้งาน: <b class="text-primary" id="userDisplayName">User</b></span>
+                <a href="index.html" class="btn btn-outline-light btn-sm rounded-pill px-3 me-2"><i class="fa-solid fa-home"></i> หน้าแรก</a>
+                <button onclick="handleLogout()" class="btn btn-danger btn-sm rounded-pill px-3">ออกจากระบบ</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container my-5 animate__animated animate__fadeIn">
+        <div class="d-flex justify-content-between align-items-center mb-4 text-white">
+            <h3 class="fw-bold"><i class="fa-solid fa-clock-rotate-left text-primary me-2"></i>ประวัติการจองรถของฉัน</h3>
+            <span class="badge bg-primary px-3 py-2" id="totalBookingsCount">ทั้งหมด 0 รายการ</span>
+        </div>
+
+        <div class="card p-4 glass-panel shadow border-0">
+            <div class="table-responsive">
+                <table class="table table-custom mb-0">
+                    <thead>
+                        <tr>
+                            <th scope="col">#</th>
+                            <th scope="col">รูปภาพ</th>
+                            <th scope="col">รุ่นรถ</th>
+                            <th scope="col">วันที่เริ่มเช่า</th>
+                            <th scope="col">วันที่คืนรถ</th>
+                            <th scope="col">ยอดรวม</th>
+                            <th scope="col" class="text-center">สถานะระบบ</th>
+                        </tr>
+                    </thead>
+                    <tbody id="bookingHistoryContainer">
+                        <tr>
+                            <td colspan="7" class="text-center text-white-50 py-5">
+                                <div class="spinner-border text-primary mb-2" role="status"></div>
+                                <p class="mb-0">กำลังดึงข้อมูลประวัติการจองของคุณ...</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ชี้เป้าไปที่ API ดึงประวัติการจองของ User คนนั้นๆ
+        const API_URL = 'http://127.0.0.1:5000/api/my-bookings';
+
+        // 1. เช็กสิทธิ์การเข้าถึงหน้าเว็บ
+        function checkAuth() {
+            const user = localStorage.getItem('user');
+            if (!user) {
+                alert('🔒 กรุณาเข้าสู่ระบบก่อนเข้าใช้งานหน้านี้ครับ');
+                window.location.href = 'login.html';
+                return null;
+            }
+            const userData = JSON.parse(user);
+            document.getElementById('userDisplayName').innerText = userData.fullname;
+            return userData;
+        }
+
+        // 2. ดึงข้อมูลประวัติการจอง
+        async function fetchBookingHistory() {
+            const userData = checkAuth();
+            if (!userData) return;
+
+            try {
+                // ในระบบจริงจะส่ง Token ไปยืนยันตัวตนผ่าน Headers
+                const token = localStorage.getItem('token');
+                const response = await fetch(API_URL, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${token}`,
+                        'Content-Type': 'application/json'
+                    }
+                });
+
+                if (response.ok) {
+                    const bookings = await response.json();
+                    renderTable(bookings);
+                } else {
+                    // หาก API ยังไม่พร้อมใช้งาน ให้แสดงข้อมูลจำลอง (Mock Data) ให้คุณเห็นภาพก่อน
+                    showMockData();
+                }
+            } catch (error) {
+                console.log('ยังไม่พบ API หลังบ้าน, กำลังแสดงหน้าตาตัวอย่างระบบม็อคอัพ...');
+                showMockData();
+            }
+        }
+
+        // 3. แสดงผลตารางข้อมูล
+        function renderTable(bookingsList) {
+            const container = document.getElementById('bookingHistoryContainer');
+            document.getElementById('totalBookingsCount').innerText = `ทั้งหมด ${bookingsList.length} รายการ`;
+            
+            if (bookingsList.length === 0) {
+                container.innerHTML = `<tr><td colspan="7" class="text-center text-white-50 py-5">คุณยังไม่มีประวัติการจองรถในขณะนี้</td></tr>`;
+                return;
+            }
+
+            container.innerHTML = '';
+            bookingsList.forEach((booking, index) => {
+                let statusBadge = '';
+                // ปรับแต่ง Badge สีตามสถานะใบจอง
+                if (booking.status === 'pending') {
+                    statusBadge = '<span class="badge bg-warning text-dark"><i class="fa-solid fa-hourglass-half"></i> รออนุมัติ</span>';
+                } else if (booking.status === 'approved') {
+                    statusBadge = '<span class="badge bg-success"><i class="fa-solid fa-motorcycle"></i> กำลังใช้งาน</span>';
+                } else if (booking.status === 'completed') {
+                    statusBadge = '<span class="badge bg-secondary"><i class="fa-solid fa-circle-check"></i> คืนรถสำเร็จ</span>';
+                } else {
+                    statusBadge = '<span class="badge bg-danger"><i class="fa-solid fa-circle-xmark"></i> ถูกปฏิเสธ</span>';
+                }
+
+                container.innerHTML += `
+                    <tr>
+                        <td>${index + 1}</td>
+                        <td><img src="${booking.image_url || 'https://via.placeholder.com/80x50'}" class="bike-thumbnail"></td>
+                        <td><b class="text-info">${booking.bike_name}</b></td>
+                        <td>${booking.start_date}</td>
+                        <td>${booking.end_date}</td>
+                        <td class="text-warning fw-bold">${parseInt(booking.total_price).toLocaleString()} ฿</td>
+                        <td class="text-center">${statusBadge}</td>
+                    </tr>
+                `;
+            });
+        }
+
+        // 4. ข้อมูลจำลองสำหรับทดสอบ UI หน้าบ้านก่อนทำ API หลังบ้าน
+        function showMockData() {
+            const mockBookings = [
+                {
+                    bike_name: "Honda PCX 160",
+                    image_url: "https://images.unsplash.com/photo-1568772585407-9361f9bf3a87?q=80&w=300&auto=format&fit=crop",
+                    start_date: "2026-06-01",
+                    end_date: "2026-06-03",
+                    total_price: 1000,
+                    status: "pending" // รออนุมัติ
+                },
+                {
+                    bike_name: "Yamaha NMAX 155",
+                    image_url: "https://images.unsplash.com/photo-1622185135505-2d795003994a?q=80&w=300&auto=format&fit=crop",
+                    start_date: "2026-05-20",
+                    end_date: "2026-05-22",
+                    total_price: 900,
+                    status: "approved" // กำลังใช้งาน
+                }
+            ];
+            renderTable(mockBookings);
+        }
+
+        function handleLogout() {
+            localStorage.removeItem('user');
+            localStorage.removeItem('token');
+            window.location.href = 'login.html';
+        }
+
+        window.onload = fetchBookingHistory;
+    </script>
+</body>
+</html>

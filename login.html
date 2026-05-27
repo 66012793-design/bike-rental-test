@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>เข้าสู่ระบบ - Bike Rental</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body { 
+            background-color: #111119; 
+            background-image: url('https://images.unsplash.com/photo-1558981806-ec527fa84c39?q=80&w=1920&auto=format&fit=crop');
+            background-size: cover;       
+            background-position: center;  
+            background-repeat: no-repeat; 
+            background-attachment: fixed;
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            height: 100vh; 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            margin: 0;
+        }
+        /* แผ่นกระจกเคลือบผิวหน้าจอคุมโทน */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; 
+            background: linear-gradient(180deg, rgba(17, 17, 25, 0.8) 0%, rgba(20, 24, 33, 0.85) 100%);
+            backdrop-filter: blur(4px); 
+        }
+        /* ปรับแต่งการ์ดล็อกอินเป็นแบบกระจกฝ้าหรูหราคุมโทนเดียวกับหน้าหลัก */
+        .login-card { 
+            width: 100%; 
+            max-width: 400px; 
+            padding: 35px 30px; 
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+            border-radius: 20px; 
+            box-shadow: 0 15px 35px rgba(0,0,0,0.4); 
+            background: rgba(255, 255, 255, 0.08); 
+            backdrop-filter: blur(15px);
+        }
+        .logo-title {
+            font-size: 26px;
+            font-weight: bold;
+            color: #ffffff;
+            letter-spacing: 1px;
+        }
+        .form-control {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            color: #fff;
+            border-radius: 10px;
+        }
+        .form-control:focus {
+            background: rgba(0, 0, 0, 0.5);
+            border-color: #0d6efd;
+            color: #fff;
+            box-shadow: none;
+        }
+        .form-control::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="login-card text-center text-white">
+        <div class="mb-2">
+            <span class="logo-title"><i class="fa-solid fa-motorcycle text-primary me-2"></i>BIKE<span class="text-primary">RENTAL</span></span>
+        </div>
+        <p class="text-white-50 small mb-4">เข้าสู่ระบบเพื่อใช้งานรายวัน / รายเดือน</p>
+
+        <form id="loginForm" class="text-start">
+            <div class="mb-3">
+                <label class="form-label fw-semibold text-white-50 small"><i class="fa-solid fa-user me-1"></i> ชื่อผู้ใช้งาน หรือ อีเมล</label>
+                <input type="text" class="form-control" id="username" placeholder="กรอกชื่อผู้ใช้ หรือ อีเมล" required>
+            </div>
+            <div class="mb-3">
+                <label class="form-label fw-semibold text-white-50 small"><i class="fa-solid fa-lock me-1"></i> รหัสผ่าน</label>
+                <input type="password" class="form-control" id="password" placeholder="กรอกรหัสผ่าน" required>
+            </div>
+            
+            <div class="form-check mb-4">
+                <input class="form-check-input" type="checkbox" id="rememberMe">
+                <label class="form-check-input-label small text-white-50" style="cursor: pointer;" for="rememberMe">
+                    จดจำฉันในระบบ
+                </label>
+            </div>
+            
+            <button type="submit" class="btn btn-primary w-100 fw-bold py-2 mb-2 rounded-pill shadow"><i class="fa-solid fa-right-to-bracket me-2"></i>เข้าสู่ระบบ</button>
+            <a href="index.html" class="btn btn-outline-light w-100 py-2 mb-4 rounded-pill small"><i class="fa-solid fa-arrow-left me-2"></i>กลับหน้าหลัก</a>
+        </form>
+
+        <div class="text-center small border-top border-secondary border-opacity-50 pt-3">
+            <span class="text-white-50">ยังไม่มีบัญชีใช่ไหม?</span> 
+            <a href="register.html" class="text-decoration-none text-primary fw-bold ms-1">สมัครสมาชิกที่นี่</a>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://127.0.0.1:5000/api/login';
+
+        // 🌟 ฟังก์ชันตรวจสอบค่าที่บันทึกไว้เมื่อเปิดหน้าเว็บ (Auto-Fill)
+        window.onload = function() {
+            const savedUser = localStorage.getItem('rememberedUsername');
+            const savedPass = localStorage.getItem('rememberedPassword');
+
+            if (savedUser && savedPass) {
+                document.getElementById('username').value = savedUser;
+                document.getElementById('password').value = savedPass;
+                document.getElementById('rememberMe').checked = true;
+            }
+        };
+
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const rememberMe = document.getElementById('rememberMe').checked;
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    alert('✅ เข้าสู่ระบบสำเร็จ!');
+                    
+                    // 🌟 จัดการระบบจำรหัสผ่านตามเงื่อนไขของเช็กบ็อกซ์
+                    if (rememberMe) {
+                        localStorage.setItem('rememberedUsername', username);
+                        localStorage.setItem('rememberedPassword', password);
+                    } else {
+                        localStorage.removeItem('rememberedUsername');
+                        localStorage.removeItem('rememberedPassword');
+                    }
+
+                    // บันทึกสถานะผู้ใช้ปัจจุบัน (Session) ลงเครื่องตามปกติ
+                    localStorage.setItem('token', data.token);
+                    // ปรับรูปแบบให้สอดคล้องกับหน้า index.html (บันทึกเป็นก้อน Object 'user')
+                    localStorage.setItem('user', JSON.stringify({
+                        username: data.user.username,
+                        fullname: data.user.fullname || data.user.username,
+                        role: data.user.role
+                    }));
+
+                    // แยกเส้นทางหลังล็อกอินสำเร็จ
+                    if (data.user.role === 'admin') {
+                        window.location.href = 'admin.html';
+                    } else {
+                        window.location.href = 'index.html';
+                    }
+                } else {
+                    alert('❌ ' + (data.error || 'เข้าสู่ระบบล้มเหลว'));
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('❌ ไม่สามารถเชื่อมต่อกับเซิร์ฟเวอร์ระบบได้ (ตรวจสอบว่ารันเซิร์ฟเวอร์หลังบ้านแล้วหรือยัง)');
+            }
+        });
+    </script>
+</body>
+</html>

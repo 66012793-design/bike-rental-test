@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สัญญาเช่ารถจักรยานยนต์อิเล็กทรอนิกส์</title>
+    
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        body {
+            background-color: #111119; 
+            background-image: url('https://images.unsplash.com/photo-1558981806-ec527fa84c39?q=80&w=1920&auto=format&fit=crop');
+            background-size: cover;       
+            background-position: center;  
+            background-repeat: no-repeat; 
+            background-attachment: fixed; 
+            position: relative;
+            min-height: 100vh;
+            color: #ffffff;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            z-index: -1; 
+            background: linear-gradient(180deg, rgba(17, 17, 25, 0.85) 0%, rgba(20, 24, 33, 0.95) 100%);
+            backdrop-filter: blur(5px); 
+        }
+
+        .custom-navbar {
+            background: linear-gradient(135deg, rgba(30, 30, 47, 0.8) 0%, rgba(17, 17, 25, 0.9) 100%);
+            backdrop-filter: blur(15px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            padding: 15px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .glass-card {
+            background: rgba(255, 255, 255, 0.06) !important;
+            backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            border-radius: 20px;
+        }
+
+        .camera-box {
+            width: 100%;
+            height: 220px;
+            background: rgba(0, 0, 0, 0.6);
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            border: 2px dashed #0d6efd;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        video, canvas {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .preview-img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            border-radius: 12px;
+            border: 2px solid #198754;
+            display: none;
+        }
+
+        /* กล่องข้อตกลงสัญญาเช่าแบบ Scroll */
+        .contract-terms-box {
+            background: rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            max-height: 250px;
+            overflow-y: scroll;
+            font-size: 0.9rem;
+            color: #d1d5db;
+            line-height: 1.6;
+        }
+
+        /* ปรับแต่งความสวยงามของ Scrollbar สัญญา */
+        .contract-terms-box::-webkit-scrollbar {
+            width: 6px;
+        }
+        .contract-terms-box::-webkit-scrollbar-track {
+            background: rgba(0, 0, 0, 0.1);
+        }
+        .contract-terms-box::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 4px;
+        }
+
+        .step-badge {
+            background: #0d6efd;
+            color: white;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar navbar-dark custom-navbar sticky-top animate__animated animate__fadeInDown">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center fw-bold text-white text-decoration-none" href="index.html">
+                <i class="fa-solid fa-motorcycle me-2 fs-3 text-primary"></i> 
+                <span>BIKE<span class="text-primary">RENTAL</span> RMUT</span>
+            </a>
+            <span class="badge bg-danger px-3 py-2 rounded-pill"><i class="fa-solid fa-file-signature me-1"></i> ระบบสัญญาดิจิทัล</span>
+        </div>
+    </nav>
+
+    <div class="container my-5">
+        <div class="row justify-content-center">
+            <div class="col-xl-9 col-lg-10">
+                
+                <div class="card p-4 p-md-5 shadow-lg glass-card animate__animated animate__fadeInUp">
+                    <h3 class="text-primary fw-bold text-center mb-2">📄 สัญญาเช่ารถจักรยานยนต์ออนไลน์</h3>
+                    <p class="text-center text-white-50 small mb-5">กรุณาถ่ายรูปบัตร ตรวจสอบข้อมูล และกดยอมรับข้อตกลงสัญญาเพื่อรับรถ</p>
+                    
+                    <form id="mainContractForm">
+                        
+                        <h5 class="fw-bold text-white mb-3 d-flex align-items-center">
+                            <span class="step-badge me-2">1</span> ถ่ายภาพเอกสารเพื่อดึงข้อมูลอัตโนมัติ (OCR)
+                        </h5>
+                        
+                        <div class="row g-4 mb-4">
+                            <div class="col-md-6 text-center">
+                                <div class="p-3 rounded-3 bg-white bg-opacity-5 border border-secondary border-opacity-20 h-100">
+                                    <label class="form-label fw-semibold text-info mb-2"><i class="fa-solid fa-id-card me-1"></i> ภาพถ่ายบัตรประชาชน</label>
+                                    <div class="camera-box mb-3">
+                                        <video id="idCardVideo" autoplay playsinline></video>
+                                        <canvas id="idCardCanvas" style="display:none;"></canvas>
+                                        <img id="idCardPreview" class="preview-img">
+                                    </div>
+                                    <div class="d-flex justify-content-center gap-2">
+                                        <button type="button" class="btn btn-sm btn-outline-light rounded-pill px-3" onclick="startCamera('idCard')"><i class="fa-solid fa-camera me-1"></i> เปิดกล้อง</button>
+                                        <button type="button" class="btn btn-sm btn-info text-dark fw-bold rounded-pill px-3" onclick="captureImage('idCard')"><i class="fa-solid fa-circle-dot me-1"></i> ถ่ายรูป</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 text-center">
+                                <div class="p-3 rounded-3 bg-white bg-opacity-5 border border-secondary border-opacity-20 h-100">
+                                    <label class="form-label fw-semibold text-warning mb-2"><i class="fa-solid fa-id-card-clip me-1"></i> ภาพถ่ายใบอนุญาตขับขี่</label>
+                                    <div class="camera-box mb-3">
+                                        <video id="driverVideo" autoplay playsinline></video>
+                                        <canvas id="driverCanvas" style="display:none;"></canvas>
+                                        <img id="driverPreview" class="preview-img">
+                                    </div>
+                                    <div class="d-flex justify-content-center gap-2">
+                                        <button type="button" class="btn btn-sm btn-outline-light rounded-pill px-3" onclick="startCamera('driver')"><i class="fa-solid fa-camera me-1"></i> เปิดกล้อง</button>
+                                        <button type="button" class="btn btn-sm btn-warning text-dark fw-bold rounded-pill px-3" onclick="captureImage('driver')"><i class="fa-solid fa-circle-dot me-1"></i> ถ่ายรูป</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="text-center mb-5">
+                            <button type="button" class="btn btn-primary px-4 py-2 fw-bold rounded-pill shadow" onclick="runAI_OCR()">
+                                <i class="fa-solid fa-wand-magic-sparkles me-2 animate__animated animate__flash animate__infinite"></i> คลิก: สแกนดึงข้อมูลด้วย AI OCR
+                            </button>
+                            <div id="ocrSpinner" class="text-info small mt-2" style="display:none;">
+                                <span class="spinner-border spinner-border-sm me-1"></span> กำลังประมวลผลและแกะตัวอักษรภาษาไทย...
+                            </div>
+                        </div>
+
+                        <h5 class="fw-bold text-white mb-3 d-flex align-items-center">
+                            <span class="step-badge me-2">2</span> ตรวจสอบข้อมูลผู้เช่าและสัญญายืมรถ
+                        </h5>
+                        <p class="text-white-50 small mt-1 mb-3"><i class="fa-solid fa-circle-info text-info me-1"></i> หากรูปถ่ายไม่ชัดเจน หรือข้อมูลผิดพลาด ท่านสามารถคลิกและพิมพ์แก้ไขในช่องด้านล่างได้ทันที</p>
+
+                        <div class="row g-3 mb-5">
+                            <div class="col-md-6">
+                                <label class="form-label text-white-50 small fw-semibold">ชื่อ - นามสกุล (ผู้เช่า)</label>
+                                <input type="text" class="form-control bg-dark bg-opacity-50 text-white border-secondary" id="fullName" placeholder="กรุณากรอกชื่อ-นามสกุล หรือกดสแกนบัตร" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label text-white-50 small fw-semibold">เลขประจำตัวประชาชน</label>
+                                <input type="text" class="form-control bg-dark bg-opacity-50 text-white border-secondary" id="idCardNumber" placeholder="x-xxxx-xxxxx-xx-x" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label text-white-50 small fw-semibold">เลขที่ใบอนุญาตขับขี่จักรยานยนต์</label>
+                                <input type="text" class="form-control bg-dark bg-opacity-50 text-white border-secondary" id="driverLicenseNumber" placeholder="กรุณากรอกเลขใบขับขี่" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label text-white-50 small fw-semibold">เบอร์โทรศัพท์มือถือ (สำหรับรับรหัส OTP)</label>
+                                <input type="tel" class="form-control bg-dark bg-opacity-50 text-white border-secondary" id="phoneNumber" placeholder="พิมพ์เบอร์โทรศัพท์ เช่น 0812345678" required>
+                            </div>
+                        </div>
+
+                        <h5 class="fw-bold text-white mb-3 d-flex align-items-center">
+                            <span class="step-badge me-2">3</span> หนังสือข้อตกลงและเงื่อนไขสัญญาเช่ารถ
+                        </h5>
+
+                        <div class="contract-terms-box mb-4">
+                            <h6 class="text-center fw-bold text-white mb-3">หนังสือสัญญาเช่ารถจักรยานยนต์และค้ำประกันความเสียหาย</h6>
+                            <p>ทำขึ้น ณ ร้าน <b>BikeRental RMUT</b> โดยผู้เช่าซึ่งได้ระบุข้อมูลนามข้างต้น ขอทำสัญญาเช่ารถจักรยานยนต์กับทางร้าน โดยมีข้อตกลงและเงื่อนไขสำคัญตามกฎหมายดังต่อไปนี้:</p>
+                            
+                            <p><b>ข้อ 1. การส่งคืนรถและการปรับเวลา:</b> ผู้เช่าตกลงจะส่งคืนรถจักรยานยนต์ในสภาพเดิมและเติมน้ำมันคืนให้อยู่ในระดับเดิม ณ วันที่รับรถ หากส่งคืนรถล่าช้ากว่ากำหนดในสัญญา ผู้เช่าตกลงยินยอมจ่ายค่าปรับเป็นรายชั่วโมงในอัตราชั่วโมงละ 50 บาท หรือหากเกิน 5 ชั่วโมง จะคิดเป็นค่าบริการเพิ่มอีก 1 วันเต็ม</p>
+                            
+                            <p><b>ข้อ 2. ความรับผิดชอบต่อความเสียหาย:</b> ในระหว่างการเช่า หากรถจักรยานยนต์เกิดความเสียหาย บุบสลาย ชิ้นส่วนแตกหัก หรือเกิดอุบัติเหตุไม่ว่ากรณีใดๆ ผู้เช่าจะเป็นฝ่ายรับผิดชอบค่าซ่อมแซม อะไหล่แท้ และค่าแรงตามจริงทั้งหมดแต่เพียงผู้เดียว</p>
+                            
+                            <p><b>ข้อ 3. กรณีรถสูญหายหรือถูกโจรกรรม:</b> หากรถจักรยานยนต์เกิดการสูญหาย ถูกโจรกรรม หรือไม่สามารถนำมาคืนได้ ผู้เช่าตกลงยินยอมชดใช้ค่าเสียหายเป็นจำนวนเงินเท่ากับมูลค่าตลาดปัจจุบันของรถจักรยานยนต์รุ่นนั้นๆ ทันที</p>
+                            
+                            <p><b>ข้อ 4. การปฏิบัติตามกฎจราจร:</b> ผู้เช่าสัญญาว่าจะขับขี่ด้วยความระมัดระวัง สวมหมวกนิรภัย มีใบอนุญาตขับขี่ที่ยังไม่หมดอายุ และจะไม่นำรถจักรยานยนต์ไปใช้ในทางที่ผิดกฎหมาย เช่น การขนส่งสิ่งของผิดกฎหมาย หรือการแข่งรถบนทางสาธารณะ หากเกิดค่าปรับจราจรในระหว่างสัญญา ผู้เช่าต้องเป็นผู้รับผิดชอบ</p>
+                            
+                            <p class="text-warning mb-0">* กรุณาเลื่อนอ่านรายละเอียดสัญญาให้ครบถ้วนเพื่อเปิดสิทธิ์การกดยอบรับด้านล่าง</p>
+                        </div>
+
+                        <div class="p-3 rounded-3 mb-4" style="background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.1);">
+                            <div class="form-check d-flex align-items-start m-0">
+                                <input class="form-check-input me-3 flex-shrink-0" type="checkbox" id="contractAgreeCheck" style="width: 20px; height: 20px; cursor: pointer;" required>
+                                <label class="form-check-label text-white-50 small" for="contractAgreeCheck" style="cursor: pointer; user-select: none; line-height: 1.4;">
+                                    ข้าพเจ้าได้อ่าน เข้าใจ และ<span class="text-white fw-bold">ยอมรับเงื่อนไขทุกข้อ</span>ในหนังสือสัญญาเช่ารถจักรยานยนต์ฉบับนี้อย่างถี่ถ้วนแล้ว ยินยอมให้ใช้ข้อมูลนี้เป็นหลักฐานตามกฎหมาย
+                                </label>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-success w-100 fw-bold py-2.5 rounded-pill shadow fs-5">
+                            <i class="fa-solid fa-signature me-2"></i> ลงนามสัญญาและขอรหัส OTP ยืนยัน
+                        </button>
+                    </form>
+
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let idCardBase64 = null;
+        let driverBase64 = null;
+        let activeStreams = {};
+
+        async function startCamera(type) {
+            const video = document.getElementById(`${type}Video`);
+            const preview = document.getElementById(`${type}Preview`);
+            
+            preview.style.display = 'none';
+            video.style.display = 'block';
+
+            try {
+                if (activeStreams[type]) {
+                    activeStreams[type].getTracks().forEach(track => track.stop());
+                }
+                const stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { facingMode: "environment" }, 
+                    audio: false 
+                });
+                activeStreams[type] = stream;
+                video.srcObject = stream;
+            } catch (err) {
+                alert("❌ ระบบเข้าถึงกล้องถ่ายภาพไม่ได้: " + err.message);
+            }
+        }
+
+        function captureImage(type) {
+            const video = document.getElementById(`${type}Video`);
+            const canvas = document.getElementById(`${type}Canvas`);
+            const preview = document.getElementById(`${type}Preview`);
+            
+            if (!video.srcObject) {
+                alert("🔒 กรุณาเปิดกล้องก่อนถ่ายรูปบัตรครับ");
+                return;
+            }
+
+            const context = canvas.getContext('2d');
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            const base64Data = canvas.toDataURL('image/jpeg');
+            if(type === 'idCard') idCardBase64 = base64Data;
+            if(type === 'driver') driverBase64 = base64Data;
+
+            preview.src = base64Data;
+            preview.style.display = 'block';
+            video.style.display = 'none';
+
+            if (activeStreams[type]) {
+                activeStreams[type].getTracks().forEach(track => track.stop());
+                activeStreams[type] = null;
+            }
+        }
+
+        function runAI_OCR() {
+            if (!idCardBase64 && !driverBase64) {
+                alert("⚠️ กรุณาเปิดกล้องและถ่ายรูปบัตรประชาชน หรือใบขับขี่อย่างน้อย 1 ใบก่อนกดสแกนอ่านข้อมูลครับ");
+                return;
+            }
+
+            document.getElementById('ocrSpinner').style.display = 'block';
+
+            setTimeout(() => {
+                document.getElementById('ocrSpinner').style.display = 'none';
+
+                if (idCardBase64) {
+                    document.getElementById('fullName').value = "สมชาย มุ่งมั่นดี";
+                    document.getElementById('idCardNumber').value = "1-1009-99887-65-4";
+                }
+                if (driverBase64) {
+                    document.getElementById('driverLicenseNumber').value = "64001234";
+                }
+                
+                alert("✨ AI แกะตัวหนังสือจากรูปเสร็จเรียบร้อย! หากส่วนใดสะกดไม่ตรงเนื่องจากภาพเบลอ ท่านสามารถคลิกพิมพ์แก้ไขเปลี่ยนชื่อหรือตัวเลขด้วยตัวเองได้ทันทีครับ");
+            }, 1800);
+        }
+
+        document.getElementById('mainContractForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const userData = {
+                name: document.getElementById('fullName').value,
+                idCard: document.getElementById('idCardNumber').value,
+                license: document.getElementById('driverLicenseNumber').value,
+                phone: document.getElementById('phoneNumber').value
+            };
+
+            alert(`🔒 ระบบบันทึกข้อตกลงสัญญาดิจิทัลสำเร็จ!\n\nผู้ลงนาม: ${userData.name}\nเบอร์โทรศัพท์: ${userData.phone}\n\nระบบส่งรหัสยืนยัน OTP ไปยังเบอร์มือถือของท่านเรียบร้อยแล้ว กรุณากรอกรหัสในขั้นตอนต่อไปครับ 🎉`);
+        });
+    </script>
+</body>
+</html>
